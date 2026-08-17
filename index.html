@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHOENIX NFT</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, sans-serif; }
+        body { background: #0b0b1a; color: #fff; padding: 16px; padding-bottom: 80px; }
+        .header { display: flex; justify-content: space-between; background: #1a1a2e; padding: 12px 16px; border-radius: 16px; margin-bottom: 20px; }
+        .balance { font-weight: bold; }
+        .balance span { color: #ffd700; }
+        .menu { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        .menu button { background: #1a1a2e; border: none; color: #fff; padding: 10px 16px; border-radius: 30px; flex: 1; min-width: 60px; }
+        .menu button.active { background: #ffd700; color: #000; }
+        .gift-card { background: #1a1a2e; border-radius: 16px; padding: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .gift-card .info { display: flex; align-items: center; gap: 10px; }
+        .gift-card .emoji { font-size: 28px; }
+        .gift-card .name { font-weight: bold; }
+        .gift-card .price { color: #ffd700; }
+        .gift-card button { background: #ffd700; border: none; padding: 6px 16px; border-radius: 30px; font-weight: bold; color: #000; }
+        .game-card { background: #1a1a2e; border-radius: 16px; padding: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .game-card button { background: #00d4ff; border: none; padding: 6px 16px; border-radius: 30px; font-weight: bold; color: #000; }
+        .hidden { display: none; }
+        .exchange-block { background: #1a1a2e; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+        .exchange-block input { width: 100%; padding: 8px; border-radius: 8px; border: none; margin: 6px 0; }
+        .exchange-block button { background: #ffd700; border: none; padding: 8px; border-radius: 30px; font-weight: bold; color: #000; width: 100%; }
+        .profile-block { background: #1a1a2e; border-radius: 16px; padding: 16px; }
+        .profile-block .ref-link { background: #0b0b1a; padding: 8px; border-radius: 8px; word-break: break-all; font-size: 12px; }
+        .feed-block { background: #1a1a2e; border-radius: 16px; padding: 16px; }
+        .feed-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #2a2a4a; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<!-- ШАПКА С БАЛАНСОМ -->
+<div class="header">
+    <div class="balance">⭐ <span id="stars">0</span></div>
+    <div class="balance">🪙 <span id="coins">0</span></div>
+</div>
+
+<!-- МЕНЮ -->
+<div class="menu">
+    <button class="active" data-tab="shop">🎁 Подарки</button>
+    <button data-tab="games">🎰 Игры</button>
+    <button data-tab="exchange">💱 Обмен</button>
+    <button data-tab="profile">👤 Профиль</button>
+    <button data-tab="feed">📦 Лента</button>
+</div>
+
+<!-- ===== ВКЛАДКА ПОДАРКИ ===== -->
+<div id="tab-shop">
+    <div id="gift-list"></div>
+</div>
+
+<!-- ===== ВКЛАДКА ИГРЫ ===== -->
+<div id="tab-games" class="hidden">
+    <div class="game-card">
+        <span>🎡 Колесо фортуны (5 PHT)</span>
+        <button onclick="playGame('wheel')">Играть</button>
+    </div>
+    <div class="game-card">
+        <span>🎯 Угадай число (10 PHT)</span>
+        <button onclick="playGame('number')">Играть</button>
+    </div>
+    <div class="game-card">
+        <span>🎰 Джекпот (20 PHT)</span>
+        <button onclick="playGame('jackpot')">Играть</button>
+    </div>
+    <div id="game-result" style="margin-top:12px; text-align:center;"></div>
+</div>
+
+<!-- ===== ВКЛАДКА ОБМЕН ===== -->
+<div id="tab-exchange" class="hidden">
+    <div class="exchange-block">
+        <b>⭐ Stars → 🪙 PHT</b>
+        <input type="number" id="exchange_stars" placeholder="Количество Stars">
+        <button onclick="exchange('stars_to_coins')">Обменять</button>
+    </div>
+    <div class="exchange-block">
+        <b>🪙 PHT → ⭐ Stars</b>
+        <input type="number" id="exchange_pht" placeholder="Количество PHT">
+        <button onclick="exchange('coins_to_stars')">Обменять</button>
+    </div>
+</div>
+
+<!-- ===== ВКЛАДКА ПРОФИЛЬ ===== -->
+<div id="tab-profile" class="hidden">
+    <div class="profile-block">
+        <p><b>👤 Профиль</b></p>
+        <p>⭐ Stars: <span id="p_stars">0</span></p>
+        <p>🪙 PHT: <span id="p_coins">0</span></p>
+        <p>⚡ XP: <span id="p_xp">0</span></p>
+        <p>👥 Рефералов: <span id="p_refs">0</span></p>
+        <p>💸 Заработано: <span id="p_earnings">0</span> ⭐</p>
+        <div class="ref-link" id="ref_link">https://t.me/your_bot?start=ref_123</div>
+    </div>
+</div>
+
+<!-- ===== ВКЛАДКА ЛЕНТА ===== -->
+<div id="tab-feed" class="hidden">
+    <div class="feed-block" id="feed-list">
+        <div class="feed-item"><span>⏳ Загрузка...</span></div>
+    </div>
+</div>
+
+<script>
+    // =========================
+    // ТВОЙ БОТ И ПОЛЬЗОВАТЕЛЬ
+    // =========================
+    const BOT_USERNAME = "тут_username_бота"; // замени на username твоего бота (без @)
+    const USER_ID = 7650276215; // твой ID
+
+    // =========================
+    // ПОДАРКИ (все 118)
+    // =========================
+    const GIFTS = [
+        "Artisan Brick", "Astral Shard", "B-Day Candle", "Berry Box", "Big Year",
+        "Bling Binky", "Bonded Ring", "Bow Tie", "Bunny Muffin", "Candy Cane",
+        "Chill Flame", "Clover Pin", "Cookie Heart", "Crystal Ball", "Cupid Charm",
+        "Desk Calendar", "Diamond Ring", "Durov's Cap", "Durov's Glasses", "Easter Egg",
+        "Electric Skull", "Eternal Candle", "Eternal Rose", "Evil Eye", "Faith Amulet",
+        "Fine Pen", "Flying Broom", "Fresh Socks", "Gem Signet", "Genie Lamp",
+        "Ginger Cookie", "Hanging Star", "Happy Brownie", "Heart Locket", "Heroic Helmet",
+        "Hex Pot", "Holiday Drink", "Homemade Cake", "Hypno Lollipop", "Ice Cream",
+        "Input Key", "Instant Ramen", "Ion Gem", "Ionic Dryer", "Jack-in-the-Box",
+        "Jelly Bunny", "Jester Hat", "Jingle Bells", "Jolly Chimp", "Joyful Bundle",
+        "Khabib's Papakha", "Kissed Frog", "Liberty Figure", "Light Sword", "Lol Pop",
+        "Loot Bag", "Love Candle", "Love Potion", "Low Rider", "Lunar Snake",
+        "Lush Bouquet", "Mad Pumpkin", "Magic Potion", "Mighty Arm", "Mini Oscar",
+        "Money Pot", "Mood Pack", "Moon Pendant", "Mousse Cake", "Nail Bracelet",
+        "Neko Helmet", "Party Sparkler", "Perfume Bottle", "Pet Snake", "Plush Pepe",
+        "Pool Float", "Precious Peach", "Pretty Posy", "Rare Bird", "Record Player",
+        "Restless Jar", "Sakura Flower", "Santa Hat", "Scared Cat", "Sharp Tongue",
+        "Signet Ring", "Skull Flower", "Sky Stilettos", "Sleigh Bell", "Snake Box",
+        "Snoop Cigar", "Snoop Dogg", "Snow Globe", "Snow Mittens", "Spiced Wine",
+        "Spring Basket", "Spy Agaric", "Star Notepad", "Stellar Rocket", "Surge Board",
+        "Swag Bag", "Swiss Watch", "Tama Gadget", "Timeless Book", "Top Hat",
+        "Toy Bear", "Trapped Heart", "UFC Strike", "Valentine Box", "Vice Cream",
+        "Victory Medal", "Vintage Cigar", "Voodoo Doll", "Westside Sign", "Whip Cupcake",
+        "Winter Wreath", "Witch Hat", "Xmas Stocking"
+    ];
+
+    const EMOJIS = ["🧱","💎","🎂","🍓","📅","💍","💍","🎀","🐰","🍭","🔥","🍀","🍪","🔮","💘","📆","💎","🧢","🕶️","🥚","⚡","🕯️","🌹","👁️","☘️","🖊️","🧹","🧦","💍","🪔","🍪","⭐","🍫","❤️","🪖","🧪","🥂","🎂","🍭","🍦","⌨️","🍜","💎","🌀","🎁","🐰","🎭","🔔","🐵","🎉","🧢","🐸","🗽","⚔️","🍭","💰","🕯️","🧪","🚗","🐍","💐","🎃","🧪","💪","🏆","💰","🎭","🌙","🍰","💅","🐱","🎆","🧴","🐍","🐸","🛟","🍑","🌸","🐦","🎵","🏺","🌸","🎅","🐱","👅","💍","💀","👠","🔔","📦","🚬","🐶","❄️","🧤","🍷","🧺","🍄","⭐","🚀","🏄","👜","⌚","📱","📖","🎩","🧸","❤️","🥊","💝","🍦","🏅","🚬","🪆","🤟","🧁","🎄","🧙","🧦"];
+
+    // =========================
+    // ФУНКЦИЯ ОТПРАВКИ ДАННЫХ В БОТ
+    // =========================
+    function sendToBot(action, data = {}) {
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.sendData(JSON.stringify({ action, ...data }));
+        } else {
+            alert("Открой через бота!");
+        }
+    }
+
+    // =========================
+    // ЗАГРУЗКА БАЛАНСА И ПРОФИЛЯ
+    // =========================
+    function loadProfile() {
+        sendToBot("profile");
+    }
+
+    // =========================
+    // ОТРИСОВКА ПОДАРКОВ
+    // =========================
+    function renderGifts() {
+        const container = document.getElementById("gift-list");
+        container.innerHTML = "";
+        GIFTS.forEach((name, i) => {
+            const div = document.createElement("div");
+            div.className = "gift-card";
+            div.innerHTML = `
+                <div class="info">
+                    <span class="emoji">${EMOJIS[i] || "🎁"}</span>
+                    <span class="name">${name}</span>
+                </div>
+                <button onclick="buyGift('${name}')">Купить</button>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function buyGift(name) {
+        sendToBot("buy_gift", { gift: name });
+    }
+
+    // =========================
+    // ИГРЫ
+    // =========================
+    function playGame(game) {
+        sendToBot("game", { game });
+    }
+
+    // =========================
+    // ОБМЕН
+    // =========================
+    function exchange(type) {
+        if (type === "stars_to_coins") {
+            const amount = document.getElementById("exchange_stars").value;
+            if (!amount) return alert("Введи количество Stars");
+            sendToBot("exchange", { type: "stars_to_coins", amount: parseInt(amount) });
+        } else {
+            const amount = document.getElementById("exchange_pht").value;
+            if (!amount) return alert("Введи количество PHT");
+            sendToBot("exchange", { type: "coins_to_stars", amount: parseInt(amount) });
+        }
+    }
+
+    // =========================
+    // ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+    // =========================
+    document.querySelectorAll(".menu button").forEach(btn => {
+        btn.addEventListener("click", function() {
+            document.querySelectorAll(".menu button").forEach(b => b.classList.remove("active"));
+            this.classList.add("active");
+            const tab = this.dataset.tab;
+            document.querySelectorAll("[id^='tab-']").forEach(el => el.classList.add("hidden"));
+            document.getElementById(`tab-${tab}`).classList.remove("hidden");
+            if (tab === "profile") loadProfile();
+        });
+    });
+
+    // =========================
+    // ЗАПУСК
+    // =========================
+    renderGifts();
+    loadProfile();
+
+    // Обновляем баланс каждые 30 секунд
+    setInterval(loadProfile, 30000);
+</script>
+</body>
+</html>
